@@ -1,69 +1,182 @@
-import Image from "next/image";
+"use client";
+import { useState } from "react";
+import { api, QueryResponse } from "@/lib/api";
+import VoiceInput from "@/components/VoiceInput";
+import AnswerPanel from "@/components/AnswerPanel";
+import DriftMeter from "@/components/DriftMeter";
+import ChunkAutopsyPanel from "@/components/ChunkAutopsyPanel";
+import AdversarialPanel from "@/components/AdversarialPanel";
+import LatencyDashboard from "@/components/LatencyDashboard";
+import SourcesPanel from "@/components/SourcesPanel";
+import AcousticPanel from "@/components/AcousticPanel";
+import { Send, Loader2 } from "lucide-react";
 
 export default function Home() {
+  const [mode, setMode] = useState<"voice" | "text">("text");
+  const [textInput, setTextInput] = useState("");
+  const [language, setLanguage] = useState("en-IN");
+  const [loading, setLoading] = useState(false);
+  const [response, setResponse] = useState<QueryResponse | null>(null);
+  const [fastMode, setFastMode] = useState(false);
+
+  const handleTextSubmit = async () => {
+    if (!textInput.trim()) return;
+    setLoading(true);
+    try {
+      const res = await api.textQuery(textInput, !fastMode);
+      setResponse(res);
+    } catch (e: any) {
+      alert("Error: " + e.message);
+    }
+    setLoading(false);
+  };
+
+  const handleVoiceInput = async (audioBlob: Blob) => {
+    setLoading(true);
+    try {
+      const res = await api.voiceQuery(audioBlob, language);
+      setResponse(res);
+    } catch (e: any) {
+      alert("Error: " + (e.response?.data?.detail || e.message));
+    }
+    setLoading(false);
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <main className="min-h-screen p-4 md:p-8">
+      <div className="max-w-7xl mx-auto">
+        <header className="mb-8 text-center">
+          <h1 className="text-4xl md:text-5xl font-bold gradient-text mb-2">
+            Voice RAG Intelligence
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-gray-400">
+            MSMARCO-XI · 5 Chunking Strategies · Hybrid Retrieval · Acoustic-Aware
           </p>
+        </header>
+
+        <div className="glass-card p-6 mb-6">
+          <div className="flex gap-2 mb-4 flex-wrap">
+            <button
+              onClick={() => setMode("text")}
+              className={`px-4 py-2 rounded ${
+                mode === "text"
+                  ? "bg-blue-500 text-white"
+                  : "bg-gray-800 text-gray-400"
+              }`}
+            >
+              Text Input
+            </button>
+            <button
+              onClick={() => setMode("voice")}
+              className={`px-4 py-2 rounded ${
+                mode === "voice"
+                  ? "bg-blue-500 text-white"
+                  : "bg-gray-800 text-gray-400"
+              }`}
+            >
+              Voice Input
+            </button>
+
+            {mode === "voice" && (
+              <select
+                value={language}
+                onChange={(e) => setLanguage(e.target.value)}
+                className="ml-auto px-3 py-2 bg-gray-800 text-white rounded"
+              >
+                <option value="en-IN">English</option>
+                <option value="hi-IN">Hindi</option>
+                <option value="ta-IN">Tamil</option>
+                <option value="te-IN">Telugu</option>
+                <option value="kn-IN">Kannada</option>
+                <option value="ml-IN">Malayalam</option>
+              </select>
+            )}
+          </div>
+
+          {mode === "text" ? (
+            <>
+              <div className="flex gap-3">
+                <input
+                  type="text"
+                  value={textInput}
+                  onChange={(e) => setTextInput(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleTextSubmit()}
+                  placeholder="Ask anything from the knowledge base..."
+                  className="flex-1 px-4 py-3 bg-black/40 border border-gray-800 rounded text-white focus:border-blue-500 focus:outline-none"
+                  disabled={loading}
+                />
+                <button
+                  onClick={handleTextSubmit}
+                  disabled={loading || !textInput.trim()}
+                  className="px-6 py-3 bg-blue-500 hover:bg-blue-600 disabled:opacity-50 rounded flex items-center gap-2"
+                >
+                  {loading ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <Send className="w-5 h-5" />
+                  )}
+                  Ask
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2 mt-3 text-sm">
+                <input
+                  type="checkbox"
+                  id="fastMode"
+                  checked={fastMode}
+                  onChange={(e) => setFastMode(e.target.checked)}
+                  className="cursor-pointer"
+                />
+                <label htmlFor="fastMode" className="text-gray-400 cursor-pointer">
+                  Fast mode (skip drift/tournament/autopsy for &lt;200ms latency)
+                </label>
+              </div>
+            </>
+          ) : (
+            <div className="py-6">
+              <VoiceInput onAudioReady={handleVoiceInput} disabled={loading} />
+            </div>
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+
+        {response && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="space-y-6">
+              <AnswerPanel response={response} />
+              <SourcesPanel sources={response.sources} />
+              {response.acoustic_analysis && (
+                <AcousticPanel acoustic={response.acoustic_analysis} />
+              )}
+            </div>
+
+            <div className="space-y-6">
+              <LatencyDashboard />
+              {response.unique_features?.drift_detection && (
+                <DriftMeter drift={response.unique_features.drift_detection} />
+              )}
+              {response.unique_features?.adversarial && (
+                <AdversarialPanel
+                  adversarial={response.unique_features.adversarial}
+                />
+              )}
+              {response.unique_features?.chunk_autopsy && (
+                <ChunkAutopsyPanel
+                  autopsy={response.unique_features.chunk_autopsy}
+                />
+              )}
+            </div>
+          </div>
+        )}
+
+        {!response && (
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="glass-card p-8 text-center text-gray-400">
+              Ask a question to see the magic ✨
+            </div>
+            <LatencyDashboard />
+          </div>
+        )}
+      </div>
+    </main>
   );
 }
