@@ -43,7 +43,6 @@ export default function VoiceInput({ onAudioReady, disabled }: Props) {
           type: "audio/webm",
         });
 
-        // Convert to WAV via audio context
         const wavBlob = await convertToWav(audioBlob);
         onAudioReady(wavBlob);
 
@@ -85,7 +84,6 @@ export default function VoiceInput({ onAudioReady, disabled }: Props) {
     const sampleRate = buffer.sampleRate;
     const format = 1;
     const bitDepth = 16;
-
     const bytesPerSample = bitDepth / 8;
     const blockAlign = numChannels * bytesPerSample;
 
@@ -128,17 +126,16 @@ export default function VoiceInput({ onAudioReady, disabled }: Props) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center gap-4 py-4">
       <button
         onClick={isRecording ? stopRecording : startRecording}
         disabled={disabled || isProcessing}
         className={`
-          w-24 h-24 rounded-full flex items-center justify-center
-          transition-all duration-300
-          ${
-            isRecording
-              ? "bg-red-500 pulse-recording"
-              : "bg-blue-500 hover:bg-blue-600"
+          w-28 h-28 rounded-full flex items-center justify-center
+          transition-all duration-300 shadow-xl
+          ${isRecording
+            ? "bg-red-500 pulse-recording shadow-red-500/40"
+            : "bg-gradient-to-br from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 shadow-indigo-500/30"
           }
           ${disabled || isProcessing ? "opacity-50 cursor-not-allowed" : ""}
         `}
@@ -153,17 +150,17 @@ export default function VoiceInput({ onAudioReady, disabled }: Props) {
       </button>
 
       {isRecording && (
-        <div className="text-red-400 font-mono">
-          Recording... {duration}s
+        <div className="text-red-400 font-mono text-sm metric-value">
+          Recording {duration}s
         </div>
       )}
 
       {isProcessing && (
-        <div className="text-blue-400">Processing audio...</div>
+        <div className="text-indigo-400 text-sm">Processing audio...</div>
       )}
 
       {!isRecording && !isProcessing && (
-        <div className="text-sm text-gray-400">
+        <div className="text-xs text-zinc-500">
           Click to start recording
         </div>
       )}

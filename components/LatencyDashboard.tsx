@@ -38,59 +38,73 @@ export default function LatencyDashboard() {
   }, []);
 
   return (
-    <div className="glass-card p-5">
-      <div className="flex items-center gap-2 mb-4">
-        <Zap className="w-5 h-5 text-yellow-400" />
-        <h3 className="font-semibold gradient-text">Latency Dashboard</h3>
+    <div className="glass-card p-6">
+      <div className="flex items-center gap-2 mb-5">
+        <Zap className="w-4 h-4 text-yellow-400" />
+        <h3 className="font-semibold text-sm gradient-text">Latency Analytics</h3>
         <button
           onClick={fetchStats}
-          className="ml-auto p-1 hover:bg-gray-700 rounded"
+          className="ml-auto p-1.5 hover:bg-zinc-800 rounded-md transition-colors"
         >
           <RefreshCw
-            className={`w-4 h-4 text-gray-400 ${loading ? "animate-spin" : ""}`}
+            className={`w-3.5 h-3.5 text-zinc-400 ${loading ? "animate-spin" : ""}`}
           />
         </button>
       </div>
 
-      {stats && (
+      {stats ? (
         <>
-          <div className="grid grid-cols-4 gap-3 mb-4">
+          <div className="grid grid-cols-4 gap-2 mb-5">
             {[
-              { label: "P50", value: stats.overall.p50, color: "green" },
-              { label: "P70", value: stats.overall.p70, color: "blue" },
-              { label: "P90", value: stats.overall.p90, color: "yellow" },
-              { label: "P100", value: stats.overall.p100, color: "red" },
+              { label: "P50", value: stats.overall.p50, color: "text-green-400" },
+              { label: "P70", value: stats.overall.p70, color: "text-blue-400" },
+              { label: "P90", value: stats.overall.p90, color: "text-yellow-400" },
+              { label: "P100", value: stats.overall.p100, color: "text-red-400" },
             ].map((m) => (
-              <div key={m.label} className="text-center p-2 bg-black/30 rounded">
-                <div className="text-xs text-gray-500 mb-1">{m.label}</div>
-                <div className={`text-lg font-mono text-${m.color}-400`}>
+              <div
+                key={m.label}
+                className="p-3 bg-zinc-900/50 rounded-lg border border-zinc-800"
+              >
+                <div className="text-[10px] text-zinc-500 uppercase tracking-wider mb-1">
+                  {m.label}
+                </div>
+                <div className={`text-lg font-mono font-semibold ${m.color} metric-value`}>
                   {m.value.toFixed(0)}
                 </div>
-                <div className="text-xs text-gray-500">ms</div>
+                <div className="text-[10px] text-zinc-600">ms</div>
               </div>
             ))}
           </div>
 
-          <div className="grid grid-cols-2 gap-3 pt-3 border-t border-gray-800">
+          <div className="grid grid-cols-2 gap-3 pt-4 border-t border-zinc-800">
             <div>
-              <div className="text-xs text-gray-500">Total Requests</div>
-              <div className="text-lg font-mono text-white">
+              <div className="text-xs text-zinc-500 mb-1">Requests</div>
+              <div className="text-base font-mono text-white metric-value">
                 {stats.total_requests}
               </div>
             </div>
             <div>
-              <div className="text-xs text-gray-500">Success Rate</div>
-              <div className="text-lg font-mono text-green-400">
+              <div className="text-xs text-zinc-500 mb-1">Success</div>
+              <div className="text-base font-mono text-green-400 metric-value">
                 {stats.success_rate}%
               </div>
             </div>
           </div>
 
-          <div className="mt-3 p-2 bg-blue-500/10 border border-blue-500/30 rounded text-xs text-blue-300">
-            Target: &lt; 200ms | Mean:{" "}
-            <span className="font-mono">{stats.overall.mean.toFixed(0)}ms</span>
+          <div className="mt-4 p-3 bg-indigo-500/5 border border-indigo-500/20 rounded-lg">
+            <div className="flex justify-between text-xs">
+              <span className="text-indigo-300">Target: &lt; 200ms</span>
+              <span className="text-zinc-400">
+                Mean:{" "}
+                <span className="font-mono text-white">
+                  {stats.overall.mean.toFixed(0)}ms
+                </span>
+              </span>
+            </div>
           </div>
         </>
+      ) : (
+        <div className="text-zinc-500 text-sm text-center py-4">Loading...</div>
       )}
     </div>
   );

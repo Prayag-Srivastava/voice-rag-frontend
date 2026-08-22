@@ -1,6 +1,6 @@
 "use client";
 import { Adversarial } from "@/lib/api";
-import { Shield, ShieldAlert } from "lucide-react";
+import { Shield, ShieldAlert, ShieldCheck, AlertTriangle } from "lucide-react";
 
 interface Props {
   adversarial?: Adversarial;
@@ -9,64 +9,90 @@ interface Props {
 export default function AdversarialPanel({ adversarial }: Props) {
   if (!adversarial) return null;
 
-  const colorMap: Record<string, string> = {
-    green: "text-green-400 border-green-400/30 bg-green-400/10",
-    yellow: "text-yellow-400 border-yellow-400/30 bg-yellow-400/10",
-    red: "text-red-400 border-red-400/30 bg-red-400/10",
+  const colorMap: Record<string, { badge: string; box: string; icon: any }> = {
+    green: {
+      badge: "text-emerald-400 border-emerald-500/30 bg-emerald-500/10",
+      box: "bg-emerald-950/20 border-emerald-500/30 text-emerald-200",
+      icon: ShieldCheck,
+    },
+    yellow: {
+      badge: "text-amber-400 border-amber-500/30 bg-amber-500/10",
+      box: "bg-amber-950/20 border-amber-500/30 text-amber-200",
+      icon: AlertTriangle,
+    },
+    red: {
+      badge: "text-rose-400 border-rose-500/30 bg-rose-500/10",
+      box: "bg-rose-950/20 border-rose-500/30 text-rose-200",
+      icon: ShieldAlert,
+    },
   };
 
-  const Icon = adversarial.verdict_color === "green" ? Shield : ShieldAlert;
+  const scheme = colorMap[adversarial.verdict_color] || colorMap.green;
+  const Icon = scheme.icon;
 
   return (
-    <div className="glass-card p-5">
-      <div className="flex items-center gap-2 mb-4">
-        <Icon className={`w-5 h-5 ${colorMap[adversarial.verdict_color]?.split(" ")[0]}`} />
-        <h3 className="font-semibold gradient-text">Adversarial Test</h3>
-      </div>
+    <div className="glass-card-interactive p-6 space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between pb-3 border-b border-slate-800/80">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center">
+            <Icon className={`w-4 h-4 ${scheme.badge.split(" ")[0]}`} />
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
+              Adversarial Guardrail Test
+            </h3>
+            <span className="text-xs text-slate-400">Contradiction & Vulnerability Inspection</span>
+          </div>
+        </div>
 
-      <div
-        className={`p-4 rounded-lg border ${colorMap[adversarial.verdict_color]} mb-4`}
-      >
-        <div className="font-bold text-lg mb-1">
+        <span className={`px-2.5 py-1 text-xs font-bold rounded-full border ${scheme.badge}`}>
           Verdict: {adversarial.verdict}
-        </div>
-        <div className="text-sm opacity-90">
-          {adversarial.verdict_message}
+        </span>
+      </div>
+
+      {/* Main Verdict Box */}
+      <div className={`p-4 rounded-xl border ${scheme.box} space-y-1`}>
+        <div className="font-bold text-base flex items-center gap-2">
+          <Icon className="w-5 h-5 flex-shrink-0" />
+          <span>{adversarial.verdict_message}</span>
         </div>
       </div>
 
-      <div className="mb-3">
-        <div className="flex justify-between text-xs text-gray-400 mb-2">
-          <span>Robustness Score</span>
-          <span className="font-mono">
-            {(adversarial.robustness_score * 100).toFixed(0)}%
+      {/* Robustness Score Bar */}
+      <div className="p-3.5 rounded-xl bg-slate-950/40 border border-slate-800 space-y-2">
+        <div className="flex justify-between text-xs text-slate-300 font-medium">
+          <span>Adversarial Robustness Score</span>
+          <span className="font-mono font-bold text-indigo-400">
+            {Math.round(adversarial.robustness_score * 100)}%
           </span>
         </div>
-        <div className="h-2 bg-gray-800 rounded-full overflow-hidden">
+        <div className="h-2 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
           <div
-            className="h-full bg-gradient-to-r from-purple-500 to-blue-500"
+            className="h-full bg-gradient-to-r from-purple-500 via-indigo-500 to-cyan-400 rounded-full"
             style={{ width: `${adversarial.robustness_score * 100}%` }}
           />
         </div>
       </div>
 
-      {adversarial.contradicting_chunks.length > 0 && (
+      {/* Contradicting Chunks Breakdown */}
+      {adversarial.contradicting_chunks && adversarial.contradicting_chunks.length > 0 && (
         <div>
-          <div className="text-xs text-gray-500 mb-2">
-            Found {adversarial.contradicting_chunks.length} potentially
-            contradicting chunk(s):
+          <div className="text-xs text-slate-400 mb-2 font-medium">
+            Flagged {adversarial.contradicting_chunks.length} Potential Contradiction(s):
           </div>
-          <div className="space-y-2 max-h-40 overflow-y-auto">
+          <div className="space-y-2 max-h-44 overflow-y-auto">
             {adversarial.contradicting_chunks.slice(0, 2).map((c, i) => (
               <div
                 key={i}
-                className="text-xs p-2 bg-red-900/20 border border-red-900/30 rounded"
+                className="text-xs p-3 bg-rose-950/30 border border-rose-500/30 rounded-xl space-y-1"
               >
-                <div className="text-red-300 mb-1">
-                  Contradiction: {(c.contradiction_score * 100).toFixed(0)}%
+                <div className="text-rose-300 font-semibold flex items-center justify-between">
+                  <span>Contradiction Severity</span>
+                  <span className="font-mono">{Math.round(c.contradiction_score * 100)}%</span>
                 </div>
-                <div className="text-gray-400">
-                  {c.text?.substring(0, 200)}...
+                <div className="text-slate-300 leading-relaxed italic">
+                  "{c.text?.substring(0, 200)}..."
                 </div>
               </div>
             ))}

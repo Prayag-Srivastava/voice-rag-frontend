@@ -15,6 +15,7 @@ export interface QueryResponse {
   confidence?: string;
   grounding_score?: number;
   hallucination_warning?: boolean;
+  mode?: string;
   sources?: Source[];
   unique_features?: UniqueFeatures;
   acoustic_analysis?: AcousticAnalysis;
@@ -104,13 +105,23 @@ export interface Reformulation {
 
 export const api = {
   async textQuery(
-    query: string, 
+    query: string,
     runUniqueFeatures: boolean = true
   ): Promise<QueryResponse> {
     const res = await client.post("/query/text", {
       query,
       run_unique_features: runUniqueFeatures,
     });
+    return res.data;
+  },
+
+  async fastQuery(query: string): Promise<QueryResponse> {
+    const res = await client.post("/query/fast", { query });
+    return res.data;
+  },
+
+  async balancedQuery(query: string): Promise<QueryResponse> {
+    const res = await client.post("/query/balanced", { query });
     return res.data;
   },
 

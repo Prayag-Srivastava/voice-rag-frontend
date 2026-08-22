@@ -1,6 +1,6 @@
 "use client";
 import { QueryResponse } from "@/lib/api";
-import { CheckCircle, AlertTriangle, Info } from "lucide-react";
+import { CheckCircle, AlertTriangle, Sparkles } from "lucide-react";
 
 interface Props {
   response: QueryResponse | null;
@@ -15,20 +15,20 @@ export default function AnswerPanel({ response }: Props) {
         <div className="flex items-start gap-3">
           <div className="text-3xl">{response.emoji || "❌"}</div>
           <div>
-            <div className="text-red-300 font-semibold mb-2">
+            <div className="text-red-300 font-semibold mb-2 text-sm">
               Blocked: {response.blocked_by || "Error"}
             </div>
-            <div className="text-gray-300">{response.message}</div>
+            <div className="text-zinc-300 text-sm">{response.message}</div>
           </div>
         </div>
       </div>
     );
   }
 
-  const confidenceColor: Record<string, string> = {
-    high: "text-green-400 bg-green-400/10 border-green-400/30",
-    medium: "text-yellow-400 bg-yellow-400/10 border-yellow-400/30",
-    low: "text-red-400 bg-red-400/10 border-red-400/30",
+  const confidenceStyles: Record<string, string> = {
+    high: "bg-green-500/10 text-green-300 border-green-500/30",
+    medium: "bg-yellow-500/10 text-yellow-300 border-yellow-500/30",
+    low: "bg-red-500/10 text-red-300 border-red-500/30",
   };
 
   const conf = response.confidence || "medium";
@@ -37,59 +37,63 @@ export default function AnswerPanel({ response }: Props) {
   return (
     <div className="glass-card p-6">
       {response.transcript && (
-        <div className="mb-4 pb-4 border-b border-gray-800">
-          <div className="text-xs text-gray-500 uppercase mb-1">
+        <div className="mb-4 pb-4 border-b border-zinc-800">
+          <div className="text-xs text-zinc-500 uppercase tracking-wider mb-2">
             Transcript
           </div>
-          <div className="text-sm text-gray-300 italic">
+          <div className="text-sm text-zinc-300 italic">
             "{response.transcript}"
           </div>
         </div>
       )}
 
-      <div className="flex items-center gap-2 mb-3">
-        <CheckCircle className="w-5 h-5 text-green-400" />
-        <span className="text-lg font-semibold gradient-text">Answer</span>
+      <div className="flex items-center gap-2 mb-4">
+        <Sparkles className="w-4 h-4 text-indigo-400" />
+        <span className="text-sm font-semibold gradient-text">Answer</span>
         <span
-          className={`ml-auto px-2 py-1 text-xs rounded border ${confidenceColor[conf]}`}
+          className={`badge ml-auto border ${confidenceStyles[conf]}`}
         >
-          {conf.toUpperCase()} CONFIDENCE
+          {conf}
         </span>
+        {response.mode && (
+          <span className="badge bg-zinc-800 text-zinc-400 border border-zinc-700">
+            {response.mode}
+          </span>
+        )}
       </div>
 
-      <div className="text-gray-100 leading-relaxed mb-4">
+      <div className="text-zinc-100 leading-relaxed text-[15px] mb-5">
         {response.answer}
       </div>
 
       {response.hallucination_warning && (
         <div className="flex items-start gap-2 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg mb-4">
-          <AlertTriangle className="w-5 h-5 text-yellow-400 flex-shrink-0" />
-          <div className="text-sm text-yellow-300">
-            Answer may not be fully grounded in retrieved sources. Verify
-            independently.
+          <AlertTriangle className="w-4 h-4 text-yellow-400 flex-shrink-0 mt-0.5" />
+          <div className="text-xs text-yellow-300">
+            Answer may not be fully grounded. Verify independently.
           </div>
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 pt-4 border-t border-gray-800">
+      <div className="grid grid-cols-2 gap-4 pt-4 border-t border-zinc-800">
         <div>
-          <div className="text-xs text-gray-500 mb-1">Grounding Score</div>
+          <div className="text-xs text-zinc-500 mb-2">Grounding</div>
           <div className="flex items-center gap-2">
-            <div className="flex-1 h-2 bg-gray-800 rounded-full overflow-hidden">
+            <div className="flex-1 h-1.5 bg-zinc-800 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-blue-500 to-purple-500"
+                className="h-full bg-gradient-to-r from-indigo-500 to-purple-500"
                 style={{ width: `${groundingPct}%` }}
               />
             </div>
-            <span className="text-sm font-mono text-gray-300">
+            <span className="text-xs font-mono text-zinc-300 metric-value">
               {groundingPct}%
             </span>
           </div>
         </div>
 
         <div>
-          <div className="text-xs text-gray-500 mb-1">Total Latency</div>
-          <div className="text-sm font-mono text-blue-400">
+          <div className="text-xs text-zinc-500 mb-2">Latency</div>
+          <div className="text-sm font-mono text-indigo-400 metric-value">
             {response.latency?.total_ms?.toFixed(0) || 0} ms
           </div>
         </div>
